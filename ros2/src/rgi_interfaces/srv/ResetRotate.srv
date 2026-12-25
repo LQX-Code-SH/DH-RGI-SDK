@@ -1,0 +1,5 @@
+uint8 mode                 # 1=软件复位到±360°内(0x01), 2=实际转到0°并清零(0xA5)
+---
+bool success
+int32 angle_deg
+string message

@@ -1,0 +1,5 @@
+---
+bool success
+uint8 init_state
+uint8 error_code
+string message

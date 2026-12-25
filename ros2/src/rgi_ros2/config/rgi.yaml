@@ -1,0 +1,24 @@
+/**:
+  ros__parameters:
+    port: /dev/ttyUSB0
+    dev_id: 1
+    baudrate: 115200
+    parity: none
+    stop_bits: 1
+    timeout: 0.2
+    retries: 2
+    poll_rate_hz: 10.0
+    stroke_m: 0.0
+    frame_id: rgi
+    auto_initialize_on_start: false
+    default_force_pct: 50
+    default_speed_pct: 50
+    default_rotate_force_pct: 30
+    default_rotate_speed_pct: 30
+    motion_timeout_s: 30.0
+    rotate_timeout_s: 30.0
+    init_timeout_s: 10.0
+    cmd_timeout_s: 0.0
+    reconnect_interval_s: 1.0
+    allow_recalibrate: false
+    mock: false

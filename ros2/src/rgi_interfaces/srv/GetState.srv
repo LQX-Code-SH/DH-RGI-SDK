@@ -1,0 +1,4 @@
+---
+bool success
+GripStatus state
+string message

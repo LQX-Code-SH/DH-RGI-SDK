@@ -1,0 +1,158 @@
+{
+  "timestamp": "2026-12-25T16:28:34",
+  "port": "/dev/ttyUSB0",
+  "dev_id": 1,
+  "baudrate": 115200,
+  "with_object": true,
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "initial_status",
+      "passed": true,
+      "detail": {
+        "init": "INITIALIZED(1)",
+        "rotate_init": "INITIALIZED(1)",
+        "grip": "ARRIVED(1)",
+        "rotate_status": "ARRIVED(1)",
+        "position_permille": 1000,
+        "angle": 0,
+        "error": "NONE(0)",
+        "elapsed_s": 0.159
+      }
+    },
+    {
+      "name": "open_endpoint",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "position_permille": 1000,
+        "elapsed_s": 0.192
+      }
+    },
+    {
+      "name": "mid_position",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "position_permille": 500,
+        "expected_permille": 500,
+        "elapsed_s": 1.793
+      }
+    },
+    {
+      "name": "close_empty",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "position_permille": 0,
+        "elapsed_s": 1.793
+      }
+    },
+    {
+      "name": "open_restore",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "position_permille": 1000,
+        "elapsed_s": 3.137
+      }
+    },
+    {
+      "name": "grip_object",
+      "passed": true,
+      "detail": {
+        "wait_status": "GRIPPED(2)",
+        "position_permille": 460,
+        "elapsed_s": 8.276
+      }
+    },
+    {
+      "name": "rotate_positive_90",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "angle": 90,
+        "expected_angle": 90,
+        "elapsed_s": 0.848
+      }
+    },
+    {
+      "name": "rotate_negative_90",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "angle": -90,
+        "expected_angle": -90,
+        "elapsed_s": 1.169
+      }
+    },
+    {
+      "name": "rotate_zero",
+      "passed": true,
+      "detail": {
+        "wait_status": "ARRIVED(1)",
+        "angle": 0,
+        "elapsed_s": 0.912
+      }
+    },
+    {
+      "name": "rotate_relative",
+      "passed": true,
+      "detail": {
+        "plus30_status": "ARRIVED(1)",
+        "plus30_angle": 30,
+        "minus30_status": "ARRIVED(1)",
+        "minus30_angle": 0,
+        "elapsed_s": 1.313
+      }
+    },
+    {
+      "name": "rotate_stop",
+      "passed": true,
+      "detail": {
+        "after_stop_status": "ARRIVED(1)",
+        "angle_after_stop": 20,
+        "restore_status": "ARRIVED(1)",
+        "restore_angle": 0,
+        "elapsed_s": 0.8
+      }
+    },
+    {
+      "name": "reset_rotate_multi_turn",
+      "passed": true,
+      "detail": {
+        "angle": 0,
+        "set_angle": 0,
+        "rotate_status": "ARRIVED(1)",
+        "elapsed_s": 0.416
+      }
+    },
+    {
+      "name": "timeout_handling",
+      "passed": true,
+      "detail": {
+        "wrong_id_timed_out": true,
+        "elapsed_s": 0.96,
+        "real_device_still_ok": true
+      }
+    },
+    {
+      "name": "final_status",
+      "passed": true,
+      "detail": {
+        "init": "INITIALIZED(1)",
+        "rotate_init": "INITIALIZED(1)",
+        "grip": "ARRIVED(1)",
+        "rotate_status": "ARRIVED(1)",
+        "position_permille": 1000,
+        "angle": 0,
+        "error": "NONE(0)",
+        "elapsed_s": 0.128
+      }
+    }
+  ]
+}

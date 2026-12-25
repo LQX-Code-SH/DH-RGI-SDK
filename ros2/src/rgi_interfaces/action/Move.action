@@ -1,0 +1,12 @@
+uint16 position_permille
+uint8 force_pct
+uint8 speed_pct
+---
+bool success
+uint8 grip_state
+uint16 position_permille
+uint8 error_code
+string message
+---
+uint16 position_permille
+uint8 grip_state

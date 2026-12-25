@@ -1,0 +1,11 @@
+# mode: 0/1=BOTH(夹持+旋转同时回零), 2=GRIPPER, 3=ROTATE,
+#       10=ROTATE_SINGLE_TURN, 165=RECALIBRATE(需 allow_recalibrate，
+#       总是等待完成并自动保存 0x0300，忽略 wait)
+uint8 mode
+bool wait
+---
+bool success
+uint8 init_state
+uint8 rotate_init_state
+uint8 error_code
+string message

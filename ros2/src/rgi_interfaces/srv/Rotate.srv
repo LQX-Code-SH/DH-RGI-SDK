@@ -1,0 +1,11 @@
+uint8 angle_mode           # 0=绝对角度, 1=相对角度
+int32 angle_deg            # 单位度，顺时针为正
+uint8 force_pct            # 20..100; 0=节点默认
+uint8 speed_pct            # 1..100; 0=节点默认
+bool wait                  # true 时等待旋转完成
+---
+bool success
+uint8 rotate_state
+int32 angle_deg
+uint8 error_code
+string message

@@ -1,0 +1,13 @@
+uint8 angle_mode
+int32 angle_deg
+uint8 force_pct
+uint8 speed_pct
+---
+bool success
+uint8 rotate_state
+int32 angle_deg
+uint8 error_code
+string message
+---
+int32 angle_deg
+uint8 rotate_state

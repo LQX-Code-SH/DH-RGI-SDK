@@ -1,0 +1,10 @@
+uint16 position_permille   # 0..1000 (0=闭合, 1000=张开)
+uint8 force_pct            # 20..100; 0=节点默认
+uint8 speed_pct            # 1..100; 0=节点默认
+bool wait                  # true 时等待动作完成并返回最终状态
+---
+bool success
+uint8 grip_state
+uint16 position_permille
+uint8 error_code
+string message
