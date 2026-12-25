@@ -1,6 +1,11 @@
 # DH-RGI Python SDK
 
-依据《RGI 系列-产品操作手册 V3.1-250701》第 2 章（RS-485 / Modbus-RTU 协议）实现的 RGI 系列夹爪 Python SDK 与命令行工具；协议与使用方法的完整整理见 `doc/RGI-产品使用手册.md`（含原 UR 示教器 URCap 插件说明）。本 SDK 用于 PC / 工控机 / 机器人控制器通过 USB-RS485 直接控制夹爪。
+大寰 RGI 系列旋转平行电动夹爪的 Python SDK、命令行工具与 ROS 2 驱动。
+
+- 协议：RS-485 半双工 / Modbus-RTU（115200 8N1，从站 ID 默认 1）
+- 内容：`rgi_sdk/`（SDK 与 CLI）、`ros2/`（ROS 2 Humble 接口与节点）、`examples/`（使用示例）、`tests/`（单元测试与真机自测）
+- 完整协议与操作整理：`doc/RGI-产品使用手册.md`（含原 UR 示教器 URCap 插件说明）
+- 适用场景：PC / 工控机 / 机器人控制器通过 USB-RS485 直接控制夹爪
 
 ## 硬件连接
 
@@ -11,12 +16,13 @@
 
 ## 安装
 
+在仓库根目录执行：
+
 ```bash
-cd /data/work/DH-RGD/DH-RGI-SDK
 python3 -m pip install -e .        # 安装后可用 `rgi` 命令；也可直接 python3 -m rgi_sdk
 ```
 
-依赖仅 `pyserial`（本机已安装 3.5）。不装包也可在本目录直接 `python3 -m rgi_sdk ...`。
+依赖仅 `pyserial>=3.5`；不装包也可在仓库根目录直接运行 `python3 -m rgi_sdk ...`。
 
 ## 命令行用法
 
@@ -30,7 +36,7 @@ python3 -m rgi_sdk --port /dev/ttyUSB0 --id 1 status
 # 初始化（BOTH=夹持+旋转同时回零；首次或复位后必做）
 python3 -m rgi_sdk --port /dev/ttyUSB0 init --mode both
 
-# 夹持动作：位置单位千分比 0..1000；加 --percent 则按百分比解释
+# 夹持：位置单位千分比 0..1000；加 --percent 则按百分比解释
 python3 -m rgi_sdk --port /dev/ttyUSB0 move 500 --force 50 --speed 50 --wait
 python3 -m rgi_sdk --port /dev/ttyUSB0 move 50 --percent --wait
 python3 -m rgi_sdk --port /dev/ttyUSB0 open --wait
@@ -55,7 +61,7 @@ python3 -m rgi_sdk --port /dev/ttyUSB0 set-id 2 --save
 python3 -m rgi_sdk --port /dev/ttyUSB0 set-baud 57600 --save
 ```
 
-串口权限问题可把用户加入 `dialout` 组，或用 `RGI_PORT=/dev/ttyUSB0` 环境变量代替 `--port`。
+串口权限问题可把用户加入 `dialout` 组，或用环境变量 `RGI_PORT=/dev/ttyUSB0` 代替 `--port`。
 
 ## Python API
 
@@ -92,7 +98,13 @@ with RGIGripper(port="/dev/ttyUSB0", dev_id=1) as g:
 | `wait_for_move` / `wait_for_rotate` / `wait_until_gripped` | 轮询等待，超时抛 `RGITimeoutError` |
 | `save()` / `set_auto_init` / `set_rotate_stall_stop` / `set_io_mode` 等 | 参数配置与保存 |
 
-所有异常继承自 `RGIError`：`RGITimeoutError`（无响应/等待超时）、`RGIProtocolError`（CRC 或回显错误）、`RGIException`（设备 Modbus 异常码）。读寄存器遇到超时/帧错误会自动重试（默认 `retries=2`，CLI 可用 `--retries` 调整）；设备返回的 Modbus 异常不重试；写操作不自动重试，避免重复触发动作。
+异常全部继承自 `RGIError`：
+
+- `RGITimeoutError`：无响应 / 等待超时
+- `RGIProtocolError`：CRC 或回显错误
+- `RGIException`：设备 Modbus 异常码
+
+读寄存器遇到超时/帧错误会自动重试（默认 `retries=2`，CLI 可用 `--retries` 调整）；设备返回的 Modbus 异常不重试；写操作不自动重试，避免重复触发动作。
 
 ## 寄存器摘要
 
@@ -124,13 +136,29 @@ with RGIGripper(port="/dev/ttyUSB0", dev_id=1) as g:
 
 ## 注意事项
 
-1. **旋转夹爪初始化顺序**：手册要求先旋转初始化再夹持初始化，否则可能失败或异常；默认用 `InitMode.BOTH (0x01)` 最省事。初始化约 0.5–3 秒，完成前不要下发运动指令。
-2. **参数修改需保存**：改设备 ID、波特率、校验位、自动初始化等后需写 `0x0300=1` 保存，波特率/校验/停止位变更需重新上电并按新参数重连。
-3. **位置/开合方向（已实机确认）**：位置 `0‰` 为夹爪闭合、`1000‰` 为张开；旋转正方向从正面看为顺时针（与手册“顺时针为正”一致）。
+1. **初始化顺序**：手册要求先旋转初始化再夹持初始化，否则可能失败或异常；默认用 `InitMode.BOTH (0x01)` 最省事。初始化约 0.5–3 秒，完成前不要下发运动指令。
+2. **参数修改需保存**：改设备 ID、波特率、校验位、自动初始化等后需写 `0x0300=1` 保存；波特率/校验/停止位变更需重新上电并按新参数重连。
+3. **位置与旋转方向（已实机确认）**：位置 `0‰` 为闭合、`1000‰` 为张开；旋转正方向从正面看为顺时针（与手册一致）。
 4. **绝对角度高位 `0x0106`**：手册注明无特殊情况勿写入；SDK 仅在目标超出 ±32767° 或此前写过非零高位时自动写高位，并在回到普通角度时清零高位，避免残留。
-5. **相对旋转**：`0x0109` 动作完成后由设备自动清零；不要把它当作反馈角度读取。
-6. **未写入 IO 参数细节**：`0x0400/0x0402/0x0405~0x0410` 可用 `write_register()` 原始访问，SDK 未封装语义。
-7. **验证范围**：单元测试（27 项）覆盖手册示例帧 CRC、角度编码、假从站交互、读重试、异常/超时/CRC 错误与批量读 `read_registers`。真机（`/dev/ttyUSB0`，115200 8N1，从站 ID 1）已通过 `tests/hw_selftest.py` **14/14（含 `--with-object`）**：初始状态、开合端点与中间位置反馈（1000/500/0 与读回一致）、`--wait` 状态判定、夹物返回 `GRIPPED`（位置 460‰）、±90° 与 0° 绝对旋转、±30° 相对旋转、旋转中停止、`reset-rotate multi_turn`、错误 ID 超时与恢复、最终无报错；且夹爪内有物体时闭合会在 488‰ 提前停住并报 `GRIPPED`。另实测 CLI 的 `move --percent`、`reset-rotate home`、错误 ID（exit 1）和非法参数（exit 2）、配置寄存器只读读取（ID=1、115200、初始方向 0、auto_init 0、stall_stop 0）均正常，并完成 400 次连续读取（0 错误，平均 16ms）与 30 次开关串口循环。**尚未实机验证**：配置写入与 `save` 掉电保持、修改设备 ID/波特率、`recalibrate (0xA5)`、IO 寄存器、超出 ±32767° 的高位 0x0106、异常错误码（过热/过载/过速）。
+5. **相对旋转**：`0x0109` 动作完成后由设备自动清零，不要当作反馈角度读取。
+6. **未封装的 IO 参数**：`0x0400/0x0402/0x0405~0x0410` 可用 `write_register()` 原始访问，SDK 未封装语义。
+
+### 验证状态
+
+已验证：
+
+- **离线单元测试（27 项）**：手册示例帧 CRC、角度编码、假从站交互、读重试、异常/超时/CRC 错误、批量读 `read_registers`。
+- **真机自测（`/dev/ttyUSB0`，115200 8N1，ID 1）14/14（含 `--with-object`）**：初始状态；开合端点与中间位置反馈（1000/500/0 与读回一致）；`--wait` 状态判定；夹物返回 `GRIPPED`（位置 460‰）；±90° 与 0° 绝对旋转；±30° 相对旋转；旋转中停止；`reset-rotate multi_turn`；错误 ID 超时与恢复；最终无报错。夹爪内有物体时闭合会在 488‰ 提前停住并报 `GRIPPED`。
+- **CLI**：`move --percent`、`reset-rotate home`、错误 ID（exit 1）、非法参数（exit 2）、配置寄存器只读读取（ID=1、115200、初始方向 0、auto_init 0、stall_stop 0）；400 次连续读取（0 错误，平均 16ms）与 30 次开关串口循环。
+
+尚未实机验证：
+
+- 配置写入与 `save` 掉电保持
+- 修改设备 ID / 波特率
+- `recalibrate (0xA5)`
+- IO 寄存器
+- 超出 ±32767° 的高位 `0x0106`
+- 异常错误码（过热 / 过载 / 过速）
 
 ## ROS 2 接口
 
@@ -154,7 +182,12 @@ ros2 launch rgi_ros2 rgi_node.launch.py port:=/dev/ttyUSB0 dev_id:=1 stroke_m:=0
 ros2 launch rgi_ros2 rgi_node.launch.py namespace:=/rgi/mock mock:=true stroke_m:=0.05
 ```
 
-详细接口、字段语义与调试示例见 `ros2/README.md`。驱动层对 `RGIGripper` 的串口事务加了可重入锁（RS-485 半双工串行化），并新增 `read_registers(register, count)` 批量读以减少轮询/状态快照事务数。已验证：离线 mock 集成测试（状态话题、全部服务、动作与反馈、cmd 去重/边沿、断线重连、动作取消）全部通过；真机（`/dev/ttyUSB0`，ID 1）验证完整流程通过：`state`/`cmd` 话题（`pos` 与旋转目标去重）、`get_state`/`move`/`rotate`/`stop_rotate`/`reset_rotate`/`recalibrate`（默认禁用拒绝）、`move`/`rotate` 动作（含 feedback 与取消自动停转），`move` 500/0/1000‰、`rotate` 绝对 90°/相对 -30°/回 0° 反馈均与指令一致。
+详细接口、字段语义与调试示例见 `ros2/README.md`。驱动层对 `RGIGripper` 的串口事务加了可重入锁（RS-485 半双工串行化），并新增 `read_registers(register, count)` 批量读以减少轮询/状态快照事务数。
+
+ROS 2 验证状态：
+
+- **离线 mock 集成测试**全部通过：状态话题、全部服务、动作与反馈、cmd 去重/边沿、断线重连、动作取消。
+- **真机（`/dev/ttyUSB0`，ID 1）完整流程通过**：`state`/`cmd` 话题（`pos` 与旋转目标去重）、`get_state`/`move`/`rotate`/`stop_rotate`/`reset_rotate`/`recalibrate`（默认禁用拒绝）、`move`/`rotate` 动作（含 feedback 与取消自动停转）；`move` 500/0/1000‰、`rotate` 绝对 90°/相对 -30°/回 0° 反馈均与指令一致。
 
 ## 示例（`examples/`）
 
