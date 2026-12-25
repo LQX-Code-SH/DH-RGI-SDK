@@ -156,6 +156,16 @@ ros2 launch rgi_ros2 rgi_node.launch.py namespace:=/rgi/mock mock:=true stroke_m
 
 详细接口、字段语义与调试示例见 `ros2/README.md`。驱动层对 `RGIGripper` 的串口事务加了可重入锁（RS-485 半双工串行化），并新增 `read_registers(register, count)` 批量读以减少轮询/状态快照事务数。已验证：离线 mock 集成测试（状态话题、全部服务、动作与反馈、cmd 去重/边沿、断线重连、动作取消）全部通过；真机（`/dev/ttyUSB0`，ID 1）验证完整流程通过：`state`/`cmd` 话题（`pos` 与旋转目标去重）、`get_state`/`move`/`rotate`/`stop_rotate`/`reset_rotate`/`recalibrate`（默认禁用拒绝）、`move`/`rotate` 动作（含 feedback 与取消自动停转），`move` 500/0/1000‰、`rotate` 绝对 90°/相对 -30°/回 0° 反馈均与指令一致。
 
+## 示例（`examples/`）
+
+只调用 SDK 的演示脚本（不替代测试，运行会真实驱动夹爪，请确保无障碍物）：
+
+```bash
+python3 examples/status_reader.py --port /dev/ttyUSB0 --id 1   # 只读状态
+python3 examples/grip_basic.py --port /dev/ttyUSB0 --id 1      # 初始化/开合/夹物检测
+python3 examples/rotate_basic.py --port /dev/ttyUSB0 --id 1    # 绝对/相对旋转与回零
+```
+
 ## 测试
 
 ```bash
@@ -165,3 +175,5 @@ python3 -m unittest discover -s tests -v
 # 真机自测（需要可访问的 /dev/ttyUSB0；加 --with-object 可测夹物判定）
 python3 tests/hw_selftest.py --port /dev/ttyUSB0 --id 1 --out reports/hw_test_report.json
 ```
+
+`tests/` 是回归测试与真机验收脚本（`test_rgi_sdk.py` 27 项断言、`hw_selftest.py` 14 项带报告），`examples/` 仅为使用示例，二者职责不同，均保留。
